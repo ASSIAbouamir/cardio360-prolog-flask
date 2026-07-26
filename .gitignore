@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+
+# IDEs
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Project-specific temp/local files
+swipl-10.0.2-1.x64.exe
+receipt.pdf
+qrcode.png
+reports/
+__MACOSX/
+*~
+.sass-cache/
+*.log
+*.tmp
+*.bak
