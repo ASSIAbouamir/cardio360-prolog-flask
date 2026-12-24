@@ -1,115 +1,56 @@
-# 🩺 Cardio360 - Système Expert d'Évaluation Cardiovasculaire
+# Cardio360
 
-**Cardio360** est un système expert d'aide à la décision clinique (SADCP) en cardiologie. Il combine la puissance de raisonnement logique de **SWI-Prolog** pour l'évaluation des risques cliniques et le framework **Flask** pour offrir une interface utilisateur web moderne, réactive et intuitive.
+[Version française](README.fr.md)
 
-L'application permet aux patients d'évaluer leurs facteurs de risque pour différentes pathologies cardiovasculaires à l'aide de chatbots conversationnels, de planifier des rendez-vous avec des confirmations par email, et de générer des rapports de diagnostic détaillés au format PDF sécurisés par QR Code.
+A student project that combines a SWI-Prolog knowledge base with a Flask web application. Six chatbots ask about symptoms and risk factors, then show a score computed by Prolog rules.
 
----
+![Coronary heart disease chatbot](docs/screenshot.png)
 
-## 🚀 Fonctionnalités Clés
+> **Not a medical tool.** The rules cite no clinical source and have not been validated. Do not use the scores for a real health decision.
 
-1. **💬 Chatbots Experts Cardiovasculaires** :
-   - **Coronarienne** (`/coronie`) : Évaluation de la maladie coronarienne (`cad_chatbot.pl`).
-   - **Insuffisance Cardiaque** (`/heart_failure_chatbot`) : Diagnostic et prévention de l'insuffisance cardiaque (`heart_failure_chatbot.pl`).
-   - **Maladies Thrombo-Emboliques (MTE)** (`/mte_chatbot`) : Évaluation du risque thromboembolique (`thrombo_embolic_chatbot.pl`).
-   - **Accident Vasculaire Cérébral (AVC)** (`/stroke_chatbot`) : Évaluation des risques d'AVC (`avc_chatbot.pl`).
-   - **Valves Cardiaques** (`/Heart_Valve_Disease`) : Diagnostic lié aux maladies valvulaires (`hvd_chatbot_Valve.pl`).
-   - **Diagnostic Général** (`/diagnostic`) : Chatbot global d'évaluation (`chatbot_diagnostic.pl`).
+## What it does
 
-2. **🧠 Moteur de Décision Prolog (Base de Connaissances)** :
-   - Utilisation de règles logiques et de faits médicaux pour calculer le score de risque basé sur les symptômes déclarés et les antécédents.
-   - Pondération dynamique des symptômes (ex: tabagisme, essoufflement, antécédents d'infarctus) pour calculer des scores de sévérité.
+| Topic | Page | Prolog knowledge base |
+|---|---|---|
+| Coronary heart disease | `/chat` | `cad_chatbot.pl` |
+| Heart failure | `/heart_failure_chatbot/f` | `heart_failure_chatbot.pl` |
+| Thromboembolic disease | `/mte_chatbot` | `thrombo_embolic_chatbot.pl` |
+| Stroke | `/stroke_chatbot` | `avc_chatbot.pl` |
+| Heart valve disease | `/heart_valve` | `hvd_chatbot_Valve.pl` |
+| General | `/chatbot` | `chatbot_diagnostic.pl` |
 
-3. **📅 Prise de Rendez-vous & SMTP** :
-   - Module de planification de consultations avec les médecins.
-   - Envoi automatique d'e-mails de confirmation de rendez-vous contenant les détails (médecin, date, heure) via un serveur SMTP (Gmail).
+The application also has a risk form with a downloadable PDF report, and an appointment form that can send a confirmation e-mail.
 
-4. **📄 Rapports PDF & QR Codes** :
-   - Génération dynamique de fiches de diagnostic et de reçus de confirmation au format PDF (`pdf_utils.py`).
-   - Intégration de QR Codes individuels pour chaque service via la bibliothèque `segno`.
+Python and Prolog communicate through [pyswip](https://github.com/yuce/pyswip). Python handles the conversation; Prolog holds the questions, weights, advice and score calculation.
 
-5. **🎨 Interface Utilisateur Premium** :
-   - Design professionnel responsive ("Klinik") basé sur Bootstrap, enrichi par des animations CSS interactives.
+## Run it
 
----
+You need Python 3.10 or later and [SWI-Prolog](https://www.swi-prolog.org/Download.html). On Windows, add the `bin` folder of SWI-Prolog to your `PATH`.
 
-## 📂 Structure du Projet
-
-```filepath
-projet_prolog/
-│
-├── app.py                      # Point d'entrée principal Flask & Configuration SMTP
-├── pdf_utils.py                # Moteur de génération des rapports PDF & QR Codes
-├── generate_pdf.py             # Script auxiliaire de test PDF
-│
-# --- Blueprints Python (Routage et logique des chatbots) ---
-├── coronie.py                  # Logique du chatbot Maladie Coronarienne
-├── heart_failure_chatbot.py    # Logique du chatbot Insuffisance Cardiaque
-├── mte_chatbot.py              # Logique du chatbot Maladies Thrombo-Emboliques
-├── stroke_chatbot.py           # Logique du chatbot AVC (Stroke)
-├── Heart_Valve_Disease.py      # Logique du chatbot Maladies Valvulaires
-├── diagnostic.py               # Logique du chatbot Diagnostic Général
-│
-# --- Bases de Connaissances Prolog (.pl) ---
-├── cad_chatbot.pl              # Règles et faits pour la maladie coronarienne
-├── heart_failure_chatbot.pl    # Règles pour l'insuffisance cardiaque
-├── thrombo_embolic_chatbot.pl  # Règles pour le thromboembolisme (MTE)
-├── avc_chatbot.pl              # Règles pour l'AVC
-├── hvd_chatbot_Valve.pl        # Règles pour les valves cardiaques
-├── chatbot_diagnostic.pl       # Règles pour le diagnostic général
-├── Arythmie.pl                 # Base de connaissances Arythmie
-├── Prevention_Tips.pl          # Base de connaissances Conseils Prévention
-├── Risk Assessment.pl          # Évaluation globale des risques
-└── Symptoms_Evaluation.pl      # Évaluation clinique des symptômes
-│
-# --- Interfaces Frontend & Ressources ---
-├── templates/                  # Pages HTML (Home, Services, Contact, Chatbots)
-├── static/                     # CSS, SASS/SCSS, JS, Images et bibliothèques
-└── reports/                    # Dossier de sauvegarde des rapports générés
-```
-
----
-
-## ⚙️ Prérequis
-
-### 1. SWI-Prolog
-Puisque le projet utilise `pyswip` pour exécuter du code Prolog, **SWI-Prolog** doit être installé sur la machine hôte.
-* **Windows** : Télécharger et installer depuis [swi-prolog.org](https://www.swi-prolog.org/Download.html) ou utiliser winget :
-  ```powershell
-  winget install --id SWI-Prolog.SWI-Prolog --source winget
-  ```
-
-> [!IMPORTANT]
-> Pour que Python (`pyswip`) trouve la DLL de SWI-Prolog sur Windows, assurez-vous d'ajouter le répertoire `bin` de SWI-Prolog (ex: `C:\Program Files\swipl\bin`) à la variable d'environnement `PATH` du système.
-
-### 2. Dépendances Python
-Installez les bibliothèques requises :
 ```bash
-pip install flask pyswip reportlab fpdf segno
+git clone https://github.com/ASSIAbouamir/cardio360-prolog-flask.git
+cd cardio360-prolog-flask
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cd projet_prolog
+python app.py
 ```
 
----
+Open `http://127.0.0.1:5000`. To send appointment e-mails, set the `EMAIL_ADDRESS` and `EMAIL_PASSWORD` environment variables first.
 
-## 🚀 Lancement de l'Application
+## Tests
 
-1. Assurez-vous que le service SWI-Prolog est correctement installé et accessible.
-2. Démarrez l'application Flask :
-   ```bash
-   python app.py
-   ```
-3. Ouvrez votre navigateur et accédez à :
-   ```
-   http://127.0.0.1:5000/
-   ```
+```bash
+pip install pytest
+pytest
+```
 
----
+The tests run the real Prolog engine. They complete each questionnaire twice and check that the second patient's score ignores the first patient's answers.
 
-## 🩺 Exemple d'Évaluation (Logique Prolog)
+## Limits
 
-Le calcul du risque cardiaque s'appuie sur la pondération définie dans les fichiers `.pl` (ex: `chatbot_diagnostic.pl`) :
-- **Tabagisme (Smoking)** : Facteur de poids `6`
-- **Hypertension** : Facteur de poids `7`
-- **Essoufflement (Shortness of breath)** : Facteur de poids `11`
-- **Antécédent de crise cardiaque** : Facteur de poids `10`
+- The conversation state is shared by everyone using the server, so only one person can use a chatbot at a time.
+- The thromboembolic questionnaire reuses the stroke questions.
+- Several `.pl` files, such as `Arythmie.pl`, are drafts that the application does not load.
 
-Si le score accumulé dépasse le seuil défini, le système recommande automatiquement une consultation d'urgence ou fournit des conseils de prévention personnalisés.
+The interface uses free HTML templates, including one from [Colorlib](https://colorlib.com).

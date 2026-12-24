@@ -117,7 +117,7 @@
                     const botReply = data.reply || "Sorry, I didn't understand that.";
                     addMessage(botReply, "bot-message");
                 } else {
-                    addMessage("Validate your submission by pressing any key.", "bot-message");
+                    addMessage("The server returned an error. Please try again.", "bot-message");
                 }
             } catch (error) {
                 addMessage("An error occurred while connecting to the server. Please check your connection and try again.", "bot-message");

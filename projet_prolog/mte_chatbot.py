@@ -1,6 +1,8 @@
 from flask import Flask, request, jsonify, render_template, Blueprint
 from pyswip import Prolog
 
+import prolog_utils
+
 # Initialize Flask and Prolog
 mte_chatbot = Blueprint("mte_chatbot", __name__)
 prolog_mte = Prolog()
@@ -61,7 +63,7 @@ def chat():
 def handle_menu(user_message):
     """Handle user selection in the main menu."""
     if user_message == "1":
-        user_state["stage"] = "evaluate_risks"
+        prolog_utils.start_evaluation(prolog_mte, "thrombo_user_data", user_state)
         return get_next_question()
     elif user_message == "2":
         user_state["stage"] = "prevention_tips"
@@ -155,7 +157,6 @@ def handle_evaluate_risks(user_message):
                 age = int(user_message)
                 if age > 0:
                     prolog_mte.assertz(f"thrombo_user_data('age', {age}, 0)")
-                    print(f"Asserted: age = {age}")
                     user_state["current_question"] += 1
                     return get_next_question()
                 else:
@@ -167,7 +168,6 @@ def handle_evaluate_risks(user_message):
         if factor == "gender":
             if user_message in ["yes", "no"]:
                 prolog_mte.assertz(f"thrombo_user_data('gender', '{user_message}', 0)")
-                print(f"Asserted: gender = {user_message}")
                 user_state["current_question"] += 1
                 return get_next_question()
             else:
@@ -195,6 +195,7 @@ def handle_evaluate_risks(user_message):
 
 def calculate_probability():
     """Calculate thromboembolic disease probability."""
+    user_state["stage"] = "menu"
     try:
         result = list(prolog_mte.query("thrombo_risk_evaluation_complete(Probability)"))
         if result:
@@ -202,9 +203,9 @@ def calculate_probability():
             advice_result = list(
                 prolog_mte.query(f"thrombo_advise({probability}, Advice)")
             )
-            advice = advice_result[0]["Advice"]
+            advice = prolog_utils.text(advice_result[0]["Advice"])
             return (
-                f"Estimated Probability of Thrombo-Embolic Disease: {probability}%<br>Advice:<br>  - {advice}<br><br>"
+                f"Estimated Probability of Thrombo-Embolic Disease: {probability:.2f}%<br>Advice:<br>  - {advice}<br><br>"
                 + menu()
             )
         else:
@@ -241,7 +242,7 @@ def generate_report():
         if not advice_result:
             return "Error: Unable to fetch advice."
 
-        advice = advice_result[0]["Advice"]
+        advice = prolog_utils.text(advice_result[0]["Advice"])
 
         return (
             "=== Medical Report ===<br><br>"
