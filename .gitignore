@@ -27,3 +27,9 @@ __MACOSX/
 *.log
 *.tmp
 *.bak
+
+.env
+.venv/
+.pytest_cache/
+receipt.pdf
+qrcode.png

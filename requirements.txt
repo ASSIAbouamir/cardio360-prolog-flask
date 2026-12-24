@@ -1,0 +1,5 @@
+flask>=3.0
+pyswip>=0.3
+reportlab
+fpdf>=1.7,<2
+segno

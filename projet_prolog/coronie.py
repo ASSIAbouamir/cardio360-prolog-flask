@@ -1,5 +1,7 @@
 from flask import Flask, request, jsonify, render_template
 from pyswip import Prolog
+
+import prolog_utils
 from flask import Blueprint
 
 coronie = Blueprint("coronie", __name__)
@@ -27,7 +29,6 @@ def chat():
     global user_state
 
     # Debugging: Print current state
-    print("Current user state:", user_state)
 
     # Get user message
     user_message = request.json.get("message", "").strip().lower()
@@ -51,7 +52,7 @@ def chat():
 def handle_menu(user_message):
     """Handle user input from the main menu."""
     if user_message in ["1", "evaluate"]:
-        user_state["stage"] = "evaluate_risks"
+        prolog_utils.start_evaluation(prolog_cad, "user_data_cad", user_state)
         user_state["current_question"] = 1
         return start_evaluation()
     elif user_message in ["2", "explain"]:
@@ -214,7 +215,7 @@ def generate_prevention_tips():
     try:
         tips = list(prolog_cad.query("chd_prevention_tip(Tip)"))
         if tips:
-            formatted_tips = [f"- {t['Tip']}" for t in tips]
+            formatted_tips = [f"- {prolog_utils.text(t['Tip'])}" for t in tips]
             return (
                 "=== Prevention Tips ===<br><br>"
                 + "<br>".join(formatted_tips)

@@ -1,6 +1,8 @@
 from flask import Flask, request, jsonify, render_template, Blueprint
 from pyswip import Prolog
 
+import prolog_utils
+
 Heart_Valve_Disease = Blueprint("Heart_Valve_Disease", __name__)
 
 prolog1 = Prolog()
@@ -50,7 +52,7 @@ def chat():
 def handle_menu(user_message):
     """Handle user input from the main menu."""
     if user_message in ["1", "evaluate"]:
-        user_state["stage"] = "evaluate_risks"
+        prolog_utils.start_evaluation(prolog1, "valve_user_data", user_state)
         user_state["current_question"] = 1
         user_state["evaluation_started"] = True
         return (
@@ -158,7 +160,6 @@ def handle_evaluate_risks(user_message):
             age = int(user_message)
             if age > 0:  # Validate age
                 prolog1.assertz(f"valve_user_data(age, {age}, 0)")
-                print(f"Debug: Asserted age({age}) to Prolog")  # Debug
                 user_state["current_question"] += 1
                 return get_next_question()
             else:
@@ -174,11 +175,9 @@ def handle_evaluate_risks(user_message):
             return "On a scale from 1 to 10, how severe is this condition?"
         # Assert 'yes' response to Prolog
         prolog1.assertz(f"valve_user_data({repr(factor)}, 'yes', 0)")
-        print(f"Debug: Asserted {factor} = 'yes'")  # Debug
     elif user_message == "no":
         # Assert 'no' response to Prolog
         prolog1.assertz(f"valve_user_data({repr(factor)}, 'no', 0)")
-        print(f"Debug: Asserted {factor} = 'no'")  # Debug
     else:
         return "Please answer with 'yes', 'no', or 'sometimes'."
 
@@ -233,7 +232,7 @@ def generate_report():
         prolog_result = result[0]
         data = prolog_result["Data"]  # This is a list of tuples
         probability = prolog_result["Probability"]
-        advice = prolog_result["Advice"]
+        advice = prolog_utils.text(prolog_result["Advice"])
 
         # Build report
         report_lines = ["=== Heart Valve Disease Medical Report ==="]
@@ -280,8 +279,6 @@ def calculate_probability():
             )
 
             # Debugging logs
-            print(f"Debug: Calculated Probability = {probability}%")
-            print(f"Debug: Advice = {advice}")
 
             return (
                 f"Your estimated probability of HVD is: {probability:.2f}%.<br>{advice}"

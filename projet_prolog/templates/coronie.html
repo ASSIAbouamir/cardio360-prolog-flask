@@ -92,7 +92,7 @@
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             // Display a welcome message when the page loads
-            addMessage("Welcome to the  Coronary Heart Disease Chatbot!<br>Type 'start' to begin or choose an option:<br>1. Evaluate your risk factors.<br>2. Receive explanations about risk factors.<br>3. Prevention tips.<br>3. Quit.", "bot-message");
+            addMessage("Welcome to the  Coronary Heart Disease Chatbot!<br>Type 'start' to begin or choose an option:<br>1. Evaluate your risk factors.<br>2. Receive explanations about risk factors.<br>3. Prevention tips.<br>4. Quit.", "bot-message");
         });
 
            
@@ -106,7 +106,7 @@
             addMessage(userMessage, "user-message");
 
             try {
-                const response = await fetch("coronie/chat", {
+                const response = await fetch("/coronie/chat", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ message: userMessage }),
@@ -117,7 +117,7 @@
                     const botReply = data.reply || "Sorry, I didn't understand that.";
                     addMessage(botReply, "bot-message");
                 } else {
-                    addMessage("Validate your submission by pressing any key.", "bot-message");
+                    addMessage("The server returned an error. Please try again.", "bot-message");
                 }
             } catch (error) {
                 addMessage("An error occurred while connecting to the server. Please check your connection and try again.", "bot-message");

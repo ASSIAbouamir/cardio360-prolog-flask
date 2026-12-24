@@ -1,5 +1,7 @@
 from flask import Flask, request, jsonify, render_template
 from pyswip import Prolog
+
+import prolog_utils
 from flask import Blueprint
 
 heart_failure_chatbot = Blueprint("heart_failure_chatbot", __name__)
@@ -31,7 +33,6 @@ def chattt():
     try:
         # Get user message
         user_message = request.json.get("message", "").strip().lower()
-        print(f"Debug: Current state: {user_state['stage']}")
 
         # Handle different stages
         if user_state["stage"] == "menu":
@@ -87,7 +88,6 @@ def generate_report():
             )
 
         # Debug: Log Prolog result
-        print(f"Debug: Prolog Result: {result}")
 
         # Extract Prolog results
         report_data = result[0]
@@ -159,7 +159,6 @@ def handle_evaluate_risks(user_message):
             age = int(user_message)
             if age > 0:
                 prologg.assertz(f"user_data_failure(age, {age}, 0)")
-                print(f"Debug: Inserted age: {age}")
                 user_state["current_question"] += 1
                 return get_next_risk_question()
             return "Please provide a valid positive age."
@@ -171,10 +170,8 @@ def handle_evaluate_risks(user_message):
             user_state["waiting_for_severity"] = True
             return "On a scale from 1 to 10, how severe is this condition?"
         prologg.assertz(f"user_data_failure({repr(factor)}, 'yes', 0)")
-        print(f"Debug: Inserted factor: {factor}, response: yes")
     elif user_message == "no":
         prologg.assertz(f"user_data_failure({repr(factor)}, 'no', 0)")
-        print(f"Debug: Inserted factor: {factor}, response: no")
     else:
         return "Please respond with 'yes', 'no', or 'sometimes'."
 
@@ -205,7 +202,7 @@ def get_next_risk_question():
 def handle_menu(user_message):
     """Process menu options."""
     if user_message in ["1", "evaluate risks"]:
-        user_state["stage"] = "evaluate_risks"
+        prolog_utils.start_evaluation(prologg, "user_data_failure", user_state)
         user_state["current_question"] = 1
         return get_next_risk_question()
     elif user_message in ["2", "prevention tips"]:
@@ -230,7 +227,7 @@ def display_prevention_tips():
 
         if result:
             # Extract tips from the query result
-            tips = [entry["Tip"] for entry in result]
+            tips = [prolog_utils.text(entry["Tip"]) for entry in result]
             return (
                 "=== Heart Failure Prevention Tips ===\n"
                 + "\n".join(f"- {tip}" for tip in tips)
@@ -332,16 +329,13 @@ def calculate_probability():
         probability = min(100, max(0, probability))
 
         # Debugging logs
-        print(f"Debug: Total 'Yes' Weight = {total_yes}")
-        print(f"Debug: Total 'Sometimes' Weight = {total_sometimes}")
-        print(f"Debug: Final Calculated Probability = {probability}%")
 
         # Generate advice based on probability
         advice_result = list(
             prologg.query(f"advise_failure({int(probability)}, Advice)")
         )
         advice = (
-            advice_result[0]["Advice"]
+            prolog_utils.text(advice_result[0]["Advice"])
             if advice_result and "Advice" in advice_result[0]
             else "No advice available."
         )

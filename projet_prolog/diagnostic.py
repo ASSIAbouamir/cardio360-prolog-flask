@@ -8,6 +8,8 @@ from flask import (
 import os
 from pyswip import Prolog
 
+import prolog_utils
+
 diagnostic = Blueprint("diagnostic", __name__)
 
 user_state = {
@@ -146,7 +148,6 @@ def generate_report():
     try:
         # Collect user data
         user_data = list(prolog.query("user_data(Factor, Response, Severity)"))
-        print(f"Debug: Retrieved user data - {user_data}")
 
         # Collect probability of heart attack
         probability_result = list(
@@ -155,16 +156,14 @@ def generate_report():
         probability = (
             probability_result[0]["Probability"] if probability_result else "Unknown"
         )
-        print(f"Debug: Retrieved probability - {probability}")
 
         # Collect advice based on probability
         probability_integer = (
             int(probability) if isinstance(probability, float) else probability
         )
         advice_result = list(prolog.query(f"advise({probability_integer}, Advice)"))
-        print(f"Debug: Retrieved advice - {advice_result}")
         advice = (
-            advice_result[0]["Advice"]
+            prolog_utils.text(advice_result[0]["Advice"])
             if advice_result and "Advice" in advice_result[0]
             else "No advice available."
         )
@@ -213,7 +212,7 @@ def handle_menu(user_message):
     Handle navigation based on user input in the main menu.
     """
     if user_message in ["1", "evaluate"]:
-        user_state["stage"] = "evaluate_risks"
+        prolog_utils.start_evaluation(prolog, "user_data", user_state)
         user_state["current_question"] = 1
         return start_evaluation()
     elif user_message in ["2", "explain"]:
@@ -372,18 +371,16 @@ def calculate_probability():
             probability =  probability  # Ensure range is [0, 100]
 
             # Debugging log for Probability
-            print(f"Debug: Calculated Probability = {probability}")
 
             # Query Prolog for advice based on probability
             advice_result = list(prolog.query(f"advise({probability}, Advice)"))
             advice = (
-                advice_result[0]["Advice"]
+                prolog_utils.text(advice_result[0]["Advice"])
                 if advice_result and "Advice" in advice_result[0]
                 else "No advice available."
             )
 
             # Debugging log for Advice
-            print(f"Debug: Advice Retrieved = {advice}")
 
             return jsonify(
                 {

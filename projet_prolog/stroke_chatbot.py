@@ -1,6 +1,8 @@
 from flask import Flask, request, jsonify, render_template, Blueprint
 from pyswip import Prolog
 
+import prolog_utils
+
 # Initialize Flask application and Prolog engine
 
 prolog_stroke = Prolog()
@@ -53,7 +55,7 @@ def chat():
 def handle_menu(user_message):
     """Process menu options."""
     if user_message in ["1", "evaluate risks"]:
-        user_state["stage"] = "evaluate_risks"
+        prolog_utils.start_evaluation(prolog_stroke, "avc_user_data", user_state)
         user_state["current_question"] = 1
         return get_next_question()
     elif user_message in ["2", "prevention tips"]:
@@ -156,7 +158,7 @@ def calculate_probability():
                 prolog_stroke.query(f"avc_advise({probability}, Advice)")
             )
             advice = (
-                advice_result[0]["Advice"] if advice_result else "No advice available."
+                prolog_utils.text(advice_result[0]["Advice"]) if advice_result else "No advice available."
             )
 
             # Retourner le résultat formaté SANS le menu
@@ -174,7 +176,7 @@ def prevention_tips():
     """Provide prevention tips to reduce AVC risk."""
     try:
         tips = list(prolog_stroke.query("avc_prevention_tip(Tip)"))
-        formatted_tips = [f"- {tip['Tip']}" for tip in tips]
+        formatted_tips = [f"- {prolog_utils.text(tip['Tip'])}" for tip in tips]
         return (
             "=== Prevention Tips ===\n\n<br><br>"
             + "\n<br>".join(formatted_tips)

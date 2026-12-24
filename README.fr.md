@@ -1,8 +1,14 @@
 # 🩺 Cardio360 - Système Expert d'Évaluation Cardiovasculaire
 
-**Cardio360** est un système expert d'aide à la décision clinique (SADCP) en cardiologie. Il combine la puissance de raisonnement logique de **SWI-Prolog** pour l'évaluation des risques cliniques et le framework **Flask** pour offrir une interface utilisateur web moderne, réactive et intuitive.
+[English version](README.md)
 
-L'application permet aux patients d'évaluer leurs facteurs de risque pour différentes pathologies cardiovasculaires à l'aide de chatbots conversationnels, de planifier des rendez-vous avec des confirmations par email, et de générer des rapports de diagnostic détaillés au format PDF sécurisés par QR Code.
+![Chatbot sur la maladie coronarienne](docs/screenshot.png)
+
+> **Ce n'est pas un outil médical.** Les règles ne citent aucune source clinique et n'ont pas été validées.
+
+**Cardio360** est un projet étudiant de système expert en cardiologie. Il combine la puissance de raisonnement logique de **SWI-Prolog** pour l'évaluation des risques cliniques et le framework **Flask** pour offrir une interface utilisateur web moderne, réactive et intuitive.
+
+L'application permet aux patients d'évaluer leurs facteurs de risque pour différentes pathologies cardiovasculaires à l'aide de chatbots conversationnels, de planifier des rendez-vous avec des confirmations par email, et de générer des rapports de diagnostic détaillés au format PDF.
 
 ---
 
@@ -24,9 +30,8 @@ L'application permet aux patients d'évaluer leurs facteurs de risque pour diff�
    - Module de planification de consultations avec les médecins.
    - Envoi automatique d'e-mails de confirmation de rendez-vous contenant les détails (médecin, date, heure) via un serveur SMTP (Gmail).
 
-4. **📄 Rapports PDF & QR Codes** :
-   - Génération dynamique de fiches de diagnostic et de reçus de confirmation au format PDF (`pdf_utils.py`).
-   - Intégration de QR Codes individuels pour chaque service via la bibliothèque `segno`.
+4. **📄 Rapports PDF** :
+   - Rapport téléchargeable après le formulaire de risque.
 
 5. **🎨 Interface Utilisateur Premium** :
    - Design professionnel responsive ("Klinik") basé sur Bootstrap, enrichi par des animations CSS interactives.
@@ -39,7 +44,8 @@ L'application permet aux patients d'évaluer leurs facteurs de risque pour diff�
 projet_prolog/
 │
 ├── app.py                      # Point d'entrée principal Flask & Configuration SMTP
-├── pdf_utils.py                # Moteur de génération des rapports PDF & QR Codes
+├── pdf_utils.py                # Ancien générateur de reçus (non utilisé)
+├── prolog_utils.py             # Aides communes aux chatbots
 ├── generate_pdf.py             # Script auxiliaire de test PDF
 │
 # --- Blueprints Python (Routage et logique des chatbots) ---
@@ -65,7 +71,6 @@ projet_prolog/
 # --- Interfaces Frontend & Ressources ---
 ├── templates/                  # Pages HTML (Home, Services, Contact, Chatbots)
 ├── static/                     # CSS, SASS/SCSS, JS, Images et bibliothèques
-└── reports/                    # Dossier de sauvegarde des rapports générés
 ```
 
 ---
@@ -85,16 +90,17 @@ Puisque le projet utilise `pyswip` pour exécuter du code Prolog, **SWI-Prolog**
 ### 2. Dépendances Python
 Installez les bibliothèques requises :
 ```bash
-pip install flask pyswip reportlab fpdf segno
+pip install -r requirements.txt
 ```
 
 ---
 
 ## 🚀 Lancement de l'Application
 
-1. Assurez-vous que le service SWI-Prolog é correctement installé et accessible.
+1. Assurez-vous que le service SWI-Prolog est correctement installé et accessible.
 2. Démarrez l'application Flask :
    ```bash
+   cd projet_prolog
    python app.py
    ```
 3. Ouvrez votre navigateur et accédez à :
@@ -113,3 +119,18 @@ Le calcul du risque cardiaque s'appuie sur la pondération définie dans les fic
 - **Antécédent de crise cardiaque** : Facteur de poids `10`
 
 Si le score accumulé dépasse le seuil défini, le système recommande automatiquement une consultation d'urgence ou fournit des conseils de prévention personnalisés.
+
+---
+
+## Tests
+
+```bash
+pip install pytest
+pytest
+```
+
+## Limites
+
+- Une seule personne à la fois peut utiliser un chatbot : la conversation est commune à tout le serveur.
+- Le questionnaire MTE reprend les questions de l'AVC.
+- Plusieurs fichiers `.pl`, comme `Arythmie.pl`, sont des brouillons que l'application ne charge pas.

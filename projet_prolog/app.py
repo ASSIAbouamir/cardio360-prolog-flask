@@ -3,7 +3,6 @@ import os
 from pyswip import Prolog
 from reportlab.lib.pagesizes import letter
 from fpdf import FPDF
-from pdf_utils import generate_receipt
 from io import BytesIO
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
@@ -28,8 +27,9 @@ app = Flask(__name__)
 # Configuration SMTP
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 587
-EMAIL_ADDRESS = "assialsm0@gmail.com"
-EMAIL_PASSWORD = "wksy ndyv unkt jhql"
+# Identifiants lus dans l'environnement, jamais écrits dans le code (voir .env.example)
+EMAIL_ADDRESS = os.getenv("EMAIL_ADDRESS")
+EMAIL_PASSWORD = os.getenv("EMAIL_PASSWORD")
 
 
 user_state = {
@@ -63,6 +63,9 @@ def appointment():
 
 @app.route("/send_email", methods=["POST"])
 def email():
+    if not EMAIL_ADDRESS or not EMAIL_PASSWORD:
+        return jsonify({"status": "error", "message": "Email is not configured on this server."}), 503
+
     try:
         # Récupération des données du formulaire
         name = request.form["name"]
@@ -534,11 +537,16 @@ def download_report():
     gender = request.args.get("gender")
     prediction = request.args.get("prediction")
 
+    if not first_name or not last_name:
+        return "first_name and last_name are required", 400
+
     pdf_file = generate_receipt(
         first_name + " " + last_name, email, age, phone, gender, prediction, " "
     )
 
-    return send_file(pdf_file, as_attachment=True)
+    return send_file(
+        pdf_file, as_attachment=True, download_name="receipt.pdf", mimetype="application/pdf"
+    )
 
 
 # Classe PDF pour personnaliser la génération du reçu
@@ -599,7 +607,7 @@ def generate_receipt(
     pdf.cell(0, 10, f"Phone number: {mobile_number}", 1, 1, "C")
     pdf.ln(5)
 
-    pdf.cell(0, 10, f"Gander: {gender}", 1, 1, "C")
+    pdf.cell(0, 10, f"Gender: {gender}", 1, 1, "C")
     pdf.ln(5)
 
     pdf.cell(0, 10, f"Prediction: { prediction }", 1, 1, "C")
@@ -607,11 +615,9 @@ def generate_receipt(
     pdf.ln(5)
     pdf.image("bb.jpeg", x=20, y=pdf.get_y(), w=40, h=40)
 
-    # Sauvegarder le fichier PDF
-    pdf_file = "receipt.pdf"
-    pdf.output(pdf_file)
-    return pdf_file
+    # Garder le PDF en mémoire : un fichier commun mélangerait les données de deux patients
+    return BytesIO(pdf.output(dest="S").encode("latin-1"))
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.getenv("FLASK_DEBUG") == "1")
